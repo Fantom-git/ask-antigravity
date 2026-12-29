@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ask Antigravity</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- Floating Minimal Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="newChatBtn" class="ghost-icon" title="New chat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <div class="chat-picker-wrap">
+          <select id="chatSelect" class="chat-select" aria-label="Switch conversation">
+            <option value="">New chat</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="syncBtn" class="dot-btn offline" title="Bridge status — click to sync">
+          <span class="dot"></span>
+        </button>
+        <button id="settingsBtn" class="ghost-icon" title="Settings &amp; Slash Commands">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Outdated Bridge Warning Banner -->
+    <div id="versionBanner" class="version-banner hidden"></div>
+
+    <!-- Settings & Custom Slash Commands Drawer -->
+    <div id="settingsDrawer" class="float-card top-card hidden">
+      <div class="float-head">
+        <div class="tab-pills">
+          <button id="tabGeneralBtn" class="tab-pill active" type="button">General</button>
+          <button id="tabSlashBtn" class="tab-pill" type="button">/ Commands</button>
+        </div>
+        <button id="closeSettingsBtn" class="link-btn" type="button">Done</button>
+      </div>
+
+      <!-- General Tab -->
+      <div id="settingsGeneralPane" class="pane">
+        <label class="micro-lbl">Display Name (auto-detected if blank)</label>
+        <input id="displayNameInput" class="flat-input" type="text" placeholder="Auto-detect from Antigravity / Git" />
+        <label class="micro-lbl">Chrome Profile Label (for multi-profile routing)</label>
+        <input id="profileLabelInput" class="flat-input" type="text" placeholder="Default (e.g. Work, Personal)" />
+        <label class="micro-lbl">Bridge URL</label>
+        <input id="bridgeUrlInput" class="flat-input" type="text" placeholder="http://127.0.0.1:47391" />
+        <label class="micro-lbl">Auth Token</label>
+        <input id="tokenInput" class="flat-input" type="password" placeholder="Token" />
+        <div class="float-foot">
+          <button id="saveSettingsBtn" class="pill-solid" type="button">Save &amp; Connect</button>
+          <div class="inline-links">
+            <button id="openDebugSettingsBtn" class="link-btn" type="button" title="Open chrome://inspect/#remote-debugging">Debugging</button>
+            <button id="resetSettingsBtn" class="link-btn" type="button">Reset</button>
+          </div>
+        </div>
+        <div id="settingsMsg" class="micro-msg"></div>
+      </div>
+
+      <!-- Custom Slash Commands Tab -->
+      <div id="settingsSlashPane" class="pane hidden">
+        <div id="customSlashList" class="custom-slash-list"></div>
+        <div class="float-divider"></div>
+        <div class="float-section-lbl">Add Custom /Command</div>
+        <div class="two-col">
+          <input id="newSlashCmd" class="flat-input" type="text" placeholder="/mycmd" />
+          <select id="newSlashPreset" class="flat-input">
+            <option value="extract">Debug + File</option>
+            <option value="explore">Two-Way Explore</option>
+            <option value="automate">Automation</option>
+            <option value="qa">Read-Only Q&amp;A</option>
+          </select>
+        </div>
+        <input id="newSlashDesc" class="flat-input" type="text" placeholder="Short label (e.g. Summarize case)" />
+        <textarea id="newSlashPrompt" class="flat-input flat-ta" rows="2" placeholder="Prompt template sent to Antigravity…"></textarea>
+        <div class="float-foot">
+          <button id="addSlashBtn" class="pill-solid" type="button">Add Command</button>
+          <div class="inline-links">
+            <button id="exportSlashBtn" class="link-btn" type="button">Export</button>
+            <button id="importSlashBtn" class="link-btn" type="button">Import</button>
+            <input id="importSlashFile" type="file" accept="application/json" class="hidden" />
+          </div>
+        </div>
+        <div id="slashMsg" class="micro-msg"></div>
+      </div>
+    </div>
+
+    <!-- Main Scrollable Canvas -->
+    <main id="chatStream" class="chat-stream">
+      <!-- Interactive First-Run / Offline Setup Wizard -->
+      <div id="setupCard" class="setup-card hidden">
+        <div class="setup-head">
+          <img src="icons/logo.svg" alt="Ask Antigravity" class="setup-logo" />
+          <div>
+            <div class="setup-title">Connect Ask Antigravity</div>
+            <div id="setupSub" class="setup-sub">Local Antigravity bridge is offline.</div>
+          </div>
+        </div>
+
+        <div class="setup-steps">
+          <div class="setup-step done">
+            <span class="st-dot">✓</span>
+            <div>
+              <div class="st-name">Chrome extension loaded</div>
+              <div class="st-desc">Ready in this Chrome profile.</div>
+            </div>
+          </div>
+
+          <div class="setup-step active">
+            <span class="st-dot">2</span>
+            <div>
+              <div class="st-name">Start local Antigravity bridge</div>
+              <div class="st-desc">Run <code>node install.mjs</code>, then enable <strong>Ask Antigravity</strong> under <em>Antigravity → Plugins → Installed</em>.</div>
+              <div class="st-actions">
+                <button id="copyInstallBtn" class="pill-ghost-sm" type="button">Copy install cmd</button>
+                <button id="retryConnectBtn" class="pill-solid-xs" type="button">Retry connection</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setup-step">
+            <span class="st-dot">3</span>
+            <div>
+              <div class="st-name">Optional: Unlock Live Debugging Mode</div>
+              <div class="st-desc">Core chat, screenshots &amp; Tab Groups work right away. For live DOM/network dumping, turn on Chrome Remote Debugging (Chrome 144+) and run <code>node install.mjs --setup-mcp</code>.</div>
+              <div class="st-actions">
+                <button id="openRemoteDebugBtn" class="pill-ghost-sm" type="button">Open chrome://inspect</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Serene Hero Empty State -->
+      <div id="emptyState" class="hero">
+        <div class="hero-center">
+          <div class="emblem">
+            <img src="icons/logo.svg" alt="Ask Antigravity" class="hero-logo-img" />
+          </div>
+          <h1 id="heroGreeting" class="hero-title">What’s the mission?</h1>
+        </div>
+
+        <div class="pill-suggestions">
+          <button class="suggest-pill" data-preset="extract" type="button">
+            <svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span id="suggestExtractText">Extract &amp; summarize this page</span>
+            <span class="tag-new">DevTools</span>
+          </button>
+
+          <button class="suggest-pill" data-preset="network" type="button">
+            <svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>Inspect API &amp; large network data</span>
+          </button>
+
+          <button class="suggest-pill" data-preset="explore" type="button">
+            <svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Explore subpages &amp; compile report</span>
+          </button>
+
+          <button class="suggest-pill" data-preset="automate" type="button">
+            <svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Turn this tab into an automation</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Synced Chat Stream -->
+      <div id="messagesList" class="messages-list hidden"></div>
+    </main>
+
+    <!-- Slash Command Autocomplete Menu -->
+    <div id="slashMenu" class="float-card bottom-card hidden"></div>
+
+    <!-- "+" Controls, Attachments & Selective Multi-Tab / Tab-Group Picker -->
+    <div id="plusPopover" class="float-card bottom-card plus-card hidden">
+      <div class="float-section-lbl">Command Controls</div>
+      <label class="switch-row">
+        <span>Debug &amp; dump large data</span>
+        <input id="ctrlDebugDump" type="checkbox" checked />
+      </label>
+      <label class="switch-row">
+        <span>Summarize to file</span>
+        <input id="ctrlSummarize" type="checkbox" checked />
+      </label>
+      <label class="switch-row">
+        <span>Two-way live explore</span>
+        <input id="ctrlExplore" type="checkbox" />
+      </label>
+      <label class="switch-row">
+        <span>Apply to automation</span>
+        <input id="ctrlAutomation" type="checkbox" />
+      </label>
+      <label class="switch-row">
+        <span>Read-only Q&amp;A</span>
+        <input id="ctrlReadOnly" type="checkbox" />
+      </label>
+
+      <div class="float-divider"></div>
+      <div class="float-section-lbl">Snapshot Attachments</div>
+      <label class="switch-row">
+        <span>Page text snapshot</span>
+        <input id="attachPageText" type="checkbox" checked />
+      </label>
+      <label class="switch-row">
+        <span>Visible screenshot</span>
+        <input id="attachScreenshot" type="checkbox" />
+      </label>
+
+      <div class="float-divider"></div>
+      <div class="picker-head">
+        <span class="float-section-lbl">Tabs &amp; Tab Groups</span>
+        <button id="clearTabsBtn" class="link-btn-xs" type="button">Reset</button>
+      </div>
+      <div id="groupChips" class="group-chips hidden"></div>
+      <div id="tabPickerList" class="tab-picker-list"></div>
+
+      <div class="float-divider"></div>
+      <input id="outputHintInput" class="flat-input" type="text" placeholder="Output filename / tag (optional)" />
+      <input id="chatTitleInput" class="flat-input" type="text" placeholder="Custom chat title (optional)" />
+    </div>
+
+    <!-- Model Popover -->
+    <div id="modelPopover" class="float-card bottom-card compact-card hidden">
+      <button class="menu-opt active" data-model="pro" type="button">
+        <div>
+          <div class="opt-name">Pro</div>
+          <div class="opt-desc">Deep reasoning &amp; complex workflows</div>
+        </div>
+        <span class="opt-check">✓</span>
+      </button>
+      <button class="menu-opt" data-model="flash" type="button">
+        <div>
+          <div class="opt-name">Flash</div>
+          <div class="opt-desc">Fast extraction &amp; everyday browsing</div>
+        </div>
+        <span class="opt-check">✓</span>
+      </button>
+      <button class="menu-opt" data-model="flash_lite" type="button">
+        <div>
+          <div class="opt-name">Lite</div>
+          <div class="opt-desc">Quick lightweight lookups</div>
+        </div>
+        <span class="opt-check">✓</span>
+      </button>
+    </div>
+
+    <!-- Unified Bottom Composer -->
+    <footer class="composer-dock">
+      <div id="toastBar" class="toast-bar hidden"></div>
+
+      <!-- Docked Always-Visible Live Thinking & Progress Card -->
+      <div id="progressCard" class="progress-card hidden">
+        <button id="progressToggle" class="progress-head" type="button">
+          <div class="progress-title-wrap">
+            <span id="progressDot" class="pulse-ring"></span>
+            <span id="progressHeadline" class="progress-headline">Starting Antigravity…</span>
+          </div>
+          <div class="progress-right">
+            <span id="progressHeartbeat" class="progress-heartbeat"></span>
+            <span id="progressChev" class="progress-chev">▾</span>
+          </div>
+        </button>
+
+        <div id="progressBody" class="progress-body">
+          <div id="progressThinking" class="progress-thinking hidden"></div>
+          <div id="progressChecklist" class="progress-checklist hidden"></div>
+          <div id="progressTimeline" class="progress-timeline hidden"></div>
+        </div>
+      </div>
+
+      <div class="composer-card">
+        <div id="sharingRow" class="sharing-row">
+          <button id="tabToggleBtn" class="sharing-info" type="button" title="Click to share/pick tabs">
+            <span class="share-ring" aria-hidden="true"></span>
+            <span id="sharingLabel" class="sharing-label">Sharing current tab</span>
+          </button>
+          <div class="sharing-right">
+            <span id="modeMicroBadge" class="micro-mode" title="Active command modes">Debug · File</span>
+            <button id="detachTabBtn" class="close-x" type="button" title="Detach tab">×</button>
+          </div>
+        </div>
+
+        <div id="selectionRow" class="selection-row hidden">
+          <span id="selectionText">Selection attached</span>
+          <button id="clearSelectionBtn" class="close-x" type="button">×</button>
+        </div>
+
+        <div class="input-row">
+          <button id="plusBtn" class="plus-btn" type="button" title="Controls, tabs &amp; attachments">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+
+          <textarea id="promptInput" rows="1" placeholder="Ask Antigravity, or type /"></textarea>
+
+          <button id="modelBtn" class="model-trigger" type="button" title="Switch model">
+            <span id="modelLabel">Pro</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+
+          <button id="sendBtn" class="send-circle" type="button" title="Send (Enter)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="sidepanel.js" type="module"></script>
+</body>
+</html>

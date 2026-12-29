@@ -1,0 +1,8 @@
+{
+  "port": 47391,
+  "displayName": "",
+  "token": "REPLACE_WITH_RANDOM_LOCAL_TOKEN",
+  "workspaceDir": "/path/to/your/workspace",
+  "inboxDir": "/path/to/ask-antigravity/inbox",
+  "outputDir": "/path/to/your/workspace/research_and_qa"
+}

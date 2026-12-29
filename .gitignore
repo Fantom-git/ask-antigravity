@@ -1,0 +1,11 @@
+# Private local credentials & runtime state (NEVER commit)
+sidecar/config.json
+sidecar/history.json
+extension/defaults.json
+inbox/
+
+# OS & editor noise
+.DS_Store
+Thumbs.db
+*.log
+node_modules/

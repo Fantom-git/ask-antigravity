@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <!-- Deep obsidian cosmic squircle backdrop -->
+    <radialGradient id="bgGrad" cx="50%" cy="22%" r="82%">
+      <stop offset="0%" stop-color="#1e2538"/>
+      <stop offset="55%" stop-color="#10131c"/>
+      <stop offset="100%" stop-color="#080a0f"/>
+    </radialGradient>
+
+    <!-- Subtle inner ambient prism aura -->
+    <radialGradient id="auraGrad" cx="50%" cy="54%" r="44%">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.34"/>
+      <stop offset="48%" stop-color="#a855f7" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Signature luminous Anti-Gravity prism arch gradient -->
+    <linearGradient id="archGrad" x1="56" y1="210" x2="196" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="28%" stop-color="#4285f4"/>
+      <stop offset="56%" stop-color="#8b5cf6"/>
+      <stop offset="80%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+
+    <!-- Secondary inner arch highlight -->
+    <linearGradient id="innerGlow" x1="128" y1="44" x2="128" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Tilted orbital ring gradient -->
+    <linearGradient id="orbitGrad" x1="36" y1="158" x2="220" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.15"/>
+      <stop offset="35%" stop-color="#60a5fa" stop-opacity="0.9"/>
+      <stop offset="72%" stop-color="#c084fc" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.85"/>
+    </linearGradient>
+
+    <!-- Subtle glass rim -->
+    <linearGradient id="rimGrad" x1="20" y1="20" x2="236" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.22"/>
+    </linearGradient>
+
+    <!-- Clip along the rotated ellipse's own major axis for a seamless 3D wrap -->
+    <clipPath id="frontOrbitClip">
+      <rect x="0" y="136" width="256" height="120" transform="rotate(-22 128 136)"/>
+    </clipPath>
+    <clipPath id="backOrbitClip">
+      <rect x="0" y="0" width="256" height="136" transform="rotate(-22 128 136)"/>
+    </clipPath>
+
+    <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Squircle container -->
+  <rect x="10" y="10" width="236" height="236" rx="60" fill="url(#bgGrad)" stroke="url(#rimGrad)" stroke-width="2.5"/>
+  <circle cx="128" cy="134" r="96" fill="url(#auraGrad)"/>
+
+  <!-- Back half of orbital ring (behind the arch) -->
+  <g clip-path="url(#backOrbitClip)" opacity="0.7">
+    <ellipse cx="128" cy="136" rx="92" ry="30" transform="rotate(-22 128 136)" fill="none" stroke="url(#orbitGrad)" stroke-width="7" stroke-linecap="round"/>
+  </g>
+
+  <!-- Levitating Anti-Gravity Prism Arch -->
+  <path
+    d="M 60 198
+       C 78 144, 102 60, 128 48
+       C 154 60, 178 144, 196 198
+       C 200 209, 187 216, 178 206
+       C 162 187, 149 162, 128 162
+       C 107 162, 94 187, 78 206
+       C 69 216, 56 209, 60 198 Z"
+    fill="url(#archGrad)"
+    filter="url(#softGlow)"
+  />
+
+  <!-- Crisp inner specular ridge on arch -->
+  <path
+    d="M 86 168
+       C 102 122, 114 78, 128 66
+       C 142 78, 154 122, 170 168
+       C 154 152, 142 146, 128 146
+       C 114 146, 102 152, 86 168 Z"
+    fill="url(#innerGlow)"
+  />
+
+  <!-- Front half of orbital ring (sweeping across the arch) -->
+  <g clip-path="url(#frontOrbitClip)">
+    <ellipse cx="128" cy="136" rx="92" ry="30" transform="rotate(-22 128 136)" fill="none" stroke="url(#orbitGrad)" stroke-width="7" stroke-linecap="round"/>
+  </g>
+
+  <!-- Floating emerald-cyan satellite orb on orbit -->
+  <circle cx="204" cy="105" r="10" fill="#34d399" filter="url(#softGlow)"/>
+  <circle cx="204" cy="105" r="5" fill="#ecfdf5"/>
+
+  <!-- Subtle floating star spark at apex -->
+  <path d="M 128 24 L 131 32 L 139 35 L 131 38 L 128 46 L 125 38 L 117 35 L 125 32 Z" fill="#fef08a" opacity="0.92"/>
+</svg>
